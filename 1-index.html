@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2c23">
+<title>Deutsch mit Abdallah — Lektion 2: Camping</title>
+<style>
+  :root{
+    --green-900:#08251d;
+    --green-800:#0c3327;
+    --green-700:#114334;
+    --green-600:#17553f;
+    --gold:#c9a45c;
+    --gold-soft:#e0c68d;
+    --gold-dim:rgba(201,164,92,.45);
+    --paper:#fbf6ea;
+    --paper-2:#f4ecdb;
+    --ink:#1b2a24;
+    --muted:#6d6455;
+    --der:#2f5d9e;
+    --die:#a32b4e;
+    --das:#1f6b47;
+    --line:rgba(160,130,80,.28);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 70% at 50% -10%, #17553f 0%, #0c3327 45%, #08251d 100%);
+    background-attachment:fixed;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    user-select:none; -webkit-user-select:none;
+  }
+  /* subtle damask-ish texture on the desk */
+  body:before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(201,164,92,.035) 0 1px, transparent 1px 14px),
+      repeating-linear-gradient(-45deg, rgba(201,164,92,.025) 0 1px, transparent 1px 18px);
+    opacity:.9;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:relative; z-index:5; flex:none;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 16px 8px;
+  }
+  .topbar .brand{
+    font-size:11px; letter-spacing:3.2px; text-transform:uppercase;
+    color:var(--gold-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .topbar .brand b{ color:#fff; font-weight:600; letter-spacing:3.6px; }
+  .pdfbtn{
+    flex:none; display:inline-flex; align-items:center; gap:6px;
+    border:1px solid var(--gold-dim); background:rgba(201,164,92,.10);
+    color:var(--gold-soft); font:inherit; font-size:11px; letter-spacing:1.4px; text-transform:uppercase;
+    border-radius:2px; padding:7px 12px; cursor:pointer;
+  }
+  .pdfbtn:active{ transform:scale(.98); }
+  .pdfbtn svg{ width:13px; height:13px; }
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative; z-index:2; flex:1; min-height:0;
+    display:flex; align-items:stretch; justify-content:center;
+    padding:0 10px 4px;
+  }
+  .book{
+    position:relative; width:100%; max-width:760px; height:100%;
+    perspective:2400px; perspective-origin:50% 42%;
+  }
+  .leaf{
+    position:absolute; inset:0;
+    transform-origin:left center;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    will-change:transform;
+  }
+  .sheet{
+    position:absolute; inset:0;
+    border-radius:3px;
+    background:
+      radial-gradient(150% 90% at 50% 0%, #fffdf6 0%, var(--paper) 45%, var(--paper-2) 100%);
+    box-shadow:
+      0 26px 50px rgba(0,0,0,.55),
+      0 6px 14px rgba(0,0,0,.30),
+      inset 0 0 0 1px rgba(255,255,255,.6);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  /* gold inner frame */
+  .sheet:before{
+    content:""; position:absolute; inset:9px; pointer-events:none; z-index:2;
+    border:1px solid var(--gold-dim); border-radius:2px;
+  }
+  /* paper grain */
+  .sheet:after{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:1; opacity:.5;
+    background-image:repeating-linear-gradient(0deg, rgba(150,120,70,.028) 0 1px, transparent 1px 3px);
+  }
+  .scroll{
+    position:relative; z-index:3; flex:1; min-height:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:22px 20px 24px 24px;
+    overscroll-behavior:contain;
+  }
+  .leaf.turning:after{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:9;
+    background:linear-gradient(90deg, rgba(40,25,5,.42), rgba(40,25,5,.10) 42%, rgba(255,255,255,.06) 92%);
+  }
+  .cast{
+    position:absolute; inset:0; pointer-events:none; z-index:0; border-radius:3px;
+    background:linear-gradient(90deg, rgba(10,5,0,.45), rgba(10,5,0,0) 62%);
+    opacity:0; transition:opacity .4s ease;
+  }
+  .cast.on{ opacity:1; }
+
+  /* ---------- cover ---------- */
+  .cover{
+    position:relative; min-height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:14px 8px 8px;
+  }
+  .cover .crest{
+    width:44px; height:44px; margin-bottom:14px;
+    display:grid; place-items:center; color:var(--gold);
+  }
+  .cover .crest svg{ width:44px; height:44px; }
+  .cover .chips{ display:flex; gap:8px; margin-bottom:16px; }
+  .cover .lvl{
+    font-size:10px; letter-spacing:2.6px; color:var(--green-800);
+    border:1px solid var(--gold); border-radius:999px; padding:5px 12px;
+    background:rgba(201,164,92,.10);
+  }
+  .cover h1{
+    font-family:"Iowan Old Style",Georgia,serif;
+    font-size:clamp(34px,11vw,58px); line-height:.95; letter-spacing:.5px;
+    margin:0; color:var(--green-800); font-weight:600;
+  }
+  .cover h1 small{
+    display:block; font-size:clamp(15px,4.4vw,20px); letter-spacing:6px; text-transform:uppercase;
+    color:var(--gold); margin-bottom:8px; font-weight:400;
+  }
+  .cover .ar{
+    font-family:"Noto Naskh Arabic","Noto Sans Arabic",Georgia,serif;
+    font-size:clamp(24px,7.6vw,34px); color:var(--green-700); margin-top:10px; direction:rtl;
+  }
+  .cover .rule{
+    width:110px; height:1px; margin:18px auto; position:relative;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .cover .rule:after{
+    content:""; position:absolute; left:50%; top:-2.5px; width:5px; height:5px; margin-left:-2.5px;
+    background:var(--gold); transform:rotate(45deg);
+  }
+  .cover .sub{
+    font-size:13px; letter-spacing:1.6px; color:var(--muted); text-transform:uppercase;
+    direction:ltr;
+  }
+  .cover .subar{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl;
+    font-size:14px; color:var(--muted); margin-top:6px;
+  }
+  .cover .hero{
+    width:100%; max-width:330px; margin:20px auto 0; position:relative; padding:6px;
+    border:1px solid var(--gold-dim); border-radius:2px; background:#fffdf7;
+    box-shadow:0 10px 26px rgba(40,25,5,.18);
+  }
+  .cover .hero img{ width:100%; display:block; border-radius:1px; }
+  .cover .hint{
+    margin-top:16px; font-size:12px; color:var(--muted); letter-spacing:.4px;
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl;
+  }
+  .cover .cta{
+    margin-top:20px; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    border:none; cursor:pointer; font:inherit; min-width:250px;
+    background:linear-gradient(180deg,#d9b978,#c09a4e 55%,#b08c42);
+    color:#0c3327; font-size:14px; letter-spacing:2.2px; text-transform:uppercase;
+    padding:16px 34px; border-radius:3px;
+    box-shadow:0 14px 30px rgba(8,37,29,.30), 0 1px 0 rgba(255,255,255,.55) inset, 0 0 0 1px rgba(120,90,35,.35), 0 0 0 5px rgba(255,253,247,.9), 0 0 0 6px rgba(201,164,92,.55);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .cover .cta:hover{ transform:translateY(-1px); box-shadow:0 18px 34px rgba(8,37,29,.34), 0 1px 0 rgba(255,255,255,.6) inset, 0 0 0 1px rgba(120,90,35,.4), 0 0 0 5px rgba(255,253,247,.9), 0 0 0 6px rgba(201,164,92,.7); }
+  .cover .cta .ar{ font-family:"Noto Sans Arabic",sans-serif; letter-spacing:0; font-size:16px; font-weight:600; color:#0c3327; }
+  .cover .foot{
+    margin-top:18px; font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:#a3967f;
+  }
+
+  /* ---------- section headings ---------- */
+  .eyebrow{
+    display:flex; align-items:center; gap:12px; margin:0 0 14px;
+    font-size:10.5px; letter-spacing:2.8px; text-transform:uppercase; color:var(--gold);
+  }
+  .eyebrow:before, .eyebrow:after{ content:""; flex:1; height:1px; background:var(--line); }
+  .eyebrow .ar{
+    font-family:"Noto Sans Arabic",sans-serif; letter-spacing:0; text-transform:none;
+    font-size:12px; color:var(--muted);
+  }
+  h2.sec{
+    margin:26px 0 12px; font-size:clamp(19px,5.2vw,24px); font-weight:600; color:var(--green-800);
+    display:flex; align-items:baseline; gap:10px; letter-spacing:.3px;
+  }
+  h2.sec .ar{
+    font-family:"Noto Sans Arabic",sans-serif; font-size:clamp(15px,4.3vw,18px);
+    color:var(--gold); font-weight:700;
+  }
+  h2.sec .count{
+    margin-left:auto; font-size:10px; letter-spacing:1.6px; color:#a3967f; font-family:Georgia,serif;
+    border:1px solid var(--line); border-radius:999px; padding:3px 9px; text-transform:uppercase;
+  }
+  .lede{
+    font-size:clamp(14px,3.9vw,16px); line-height:1.6; color:var(--muted); margin:-4px 0 6px;
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+  }
+
+  /* ---------- goals ---------- */
+  .goals{ display:flex; flex-direction:column; gap:10px; }
+  .goal{
+    display:flex; gap:12px; align-items:flex-start;
+    padding:12px 14px; border:1px solid var(--line); border-radius:2px;
+    background:linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.35));
+  }
+  .goal .n{
+    flex:none; width:26px; height:26px; border-radius:50%; margin-top:1px;
+    border:1px solid var(--gold); color:var(--green-800); font-size:12px; font-weight:700;
+    display:grid; place-items:center; font-family:Georgia,serif;
+  }
+  .goal .de{ font-size:clamp(14.5px,4vw,16.5px); line-height:1.4; font-weight:600; color:var(--ink); }
+  .goal .ar{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(13.5px,3.8vw,15.5px); line-height:1.8; color:var(--muted); margin-top:3px;
+  }
+
+  /* ---------- vocabulary ---------- */
+  .legend{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    font-size:11px; letter-spacing:1px; color:var(--muted); margin-bottom:8px; text-transform:uppercase;
+  }
+  .chip{ font-weight:700; border-radius:2px; padding:2px 8px; font-size:11px; letter-spacing:.6px; }
+  .der{ color:var(--der); background:rgba(47,93,158,.10); }
+  .die{ color:var(--die); background:rgba(163,43,78,.10); }
+  .das{ color:var(--das); background:rgba(31,107,71,.10); }
+  .legend .note{ font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-transform:none; letter-spacing:0; margin-left:auto; font-size:11.5px; }
+
+  .voc{ display:flex; flex-direction:column; }
+  .w{
+    display:grid; grid-template-columns:52px 1fr auto; gap:12px; align-items:center;
+    padding:11px 2px; border-bottom:1px solid var(--line); position:relative;
+  }
+  .w:last-child{ border-bottom:none; }
+  .w .ico{
+    width:52px; height:52px; border-radius:50%;
+    border:1px solid var(--gold-dim); background:#fffdf7;
+    background-image:var(--sprite); background-size:700% 200%;
+    background-position:calc(var(--c) * 100% / 6) calc(var(--r) * 100%);
+    background-repeat:no-repeat; background-origin:content-box; padding:5px;
+    box-shadow:0 3px 8px rgba(40,25,5,.10);
+  }
+  .w .main{ min-width:0; }
+  .w .head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .w .art{ font-size:clamp(14px,3.9vw,16px); font-weight:600; letter-spacing:.4px; }
+  .w .noun{ font-size:clamp(18px,5.1vw,22px); font-weight:600; letter-spacing:.2px; color:var(--green-800); }
+  .w .ex{ font-size:clamp(12.5px,3.5vw,14px); color:#6b6f76; line-height:1.4; margin-top:3px; font-style:italic; }
+  .w .ex b{ color:var(--die); font-style:normal; }
+  .w .mean{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(15px,4.2vw,18px); color:#33363c; white-space:nowrap;
+  }
+  .say{
+    border:none; background:none; padding:0 0 0 8px; cursor:pointer; color:var(--gold);
+    vertical-align:-2px; line-height:0;
+  }
+  .say svg{ width:15px; height:15px; }
+  .say:active{ transform:scale(.9); }
+
+  /* ---------- story ---------- */
+  .row{ padding:13px 2px; border-bottom:1px solid var(--line); }
+  .row:last-child{ border-bottom:none; }
+  .row .de{
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:clamp(16px,4.5vw,19px); line-height:1.45; color:var(--ink);
+  }
+  .row .de .n{
+    flex:none; width:24px; height:24px; border-radius:50%; margin-top:2px;
+    border:1px solid var(--gold); color:var(--green-800);
+    font-size:11.5px; display:grid; place-items:center; font-family:Georgia,serif;
+  }
+  .row .lit{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(13.5px,3.8vw,15.5px); line-height:1.8; color:#8a7a68;
+    margin:5px 0 0 34px; padding-right:10px; border-right:1px solid var(--gold-dim);
+  }
+  .egy{
+    background:linear-gradient(180deg, rgba(201,164,92,.10), rgba(201,164,92,.04));
+    border:1px solid var(--line); border-radius:2px; padding:14px 16px;
+  }
+  .egy p{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(14.5px,4vw,17px); line-height:2; color:#2f3238; margin:0 0 9px;
+  }
+  .egy p:last-child{ margin-bottom:0; }
+
+  .q{ padding:13px 2px; border-bottom:1px solid var(--line); }
+  .q:last-child{ border-bottom:none; }
+  .q .qd{
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:clamp(15px,4.2vw,18px); font-weight:600; line-height:1.35; color:var(--green-800);
+  }
+  .q .qd .n{
+    flex:none; width:24px; height:24px; border-radius:50%; margin-top:2px;
+    background:var(--green-700); color:var(--gold-soft);
+    font-size:11.5px; display:grid; place-items:center; font-family:Georgia,serif;
+  }
+  .q .ans{ margin:6px 0 0 34px; font-size:clamp(13.5px,3.7vw,15.5px); color:var(--das); line-height:1.45; font-style:italic; }
+  .q .ans .lbl{
+    font-size:9.5px; letter-spacing:1.8px; color:#a3967f; font-weight:700; margin-right:7px;
+    font-style:normal; text-transform:uppercase;
+  }
+  .q .ansar{
+    margin:4px 0 0 34px; font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(12.5px,3.5vw,14.5px); color:#8a7a6b;
+  }
+
+  /* ---------- page footer ---------- */
+  .pfoot{
+    flex:none; position:relative; z-index:3;
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    padding:12px 20px 14px; border-top:1px solid var(--line);
+    background:rgba(251,246,234,.75);
+  }
+  .pfoot .num{
+    font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:var(--green-800);
+    font-family:Georgia,serif;
+  }
+  .pfoot .dots{ display:flex; gap:7px; align-items:center; }
+  .pfoot .dot{
+    width:6px; height:6px; border-radius:50%; border:1px solid var(--gold); background:transparent;
+  }
+  .pfoot .dot.on{ background:var(--gold); }
+  .pfoot .brandline{
+    position:absolute; right:20px; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#b3a68f;
+  }
+  @media (max-width: 560px){ .pfoot .brandline{ display:none; } .topbar .brand .l2{ display:none; } }
+
+  /* ---------- big side arrows ---------- */
+  .nav{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--gold-dim);
+    background:rgba(11,44,35,.92); color:var(--gold-soft); cursor:pointer;
+    display:grid; place-items:center; z-index:20;
+    box-shadow:0 10px 22px rgba(0,0,0,.45);
+  }
+  .nav svg{ width:20px; height:20px; }
+  .nav.prev{ left:-54px; }
+  .nav.next{ right:-54px; }
+  .nav[disabled]{ opacity:0; pointer-events:none; }
+  @media (max-width: 900px){ .nav{ display:none; } }
+
+  /* ---------- audio player ---------- */
+  .player{
+    position:relative; z-index:6; flex:none;
+    margin:0 auto 10px; width:min(560px, calc(100% - 20px));
+    display:flex; align-items:center; gap:11px;
+    background:linear-gradient(180deg, rgba(17,67,52,.97), rgba(8,37,29,.97));
+    border:1px solid var(--gold-dim); border-radius:3px;
+    padding:9px 13px 9px 9px;
+    box-shadow:0 12px 26px rgba(0,0,0,.45);
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .player.off{ display:none; }
+  .player .pp{
+    flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--gold);
+    background:radial-gradient(circle at 35% 30%, #17553f, #08251d); color:var(--gold-soft);
+    display:grid; place-items:center; cursor:pointer; position:relative;
+  }
+  .player .pp svg{ width:18px; height:18px; }
+  .player .pp .ic-pause{ display:none; }
+  .player .pp.playing .ic-play{ display:none; }
+  .player .pp.playing .ic-pause{ display:block; }
+  .player .pp.blocked:after{
+    content:""; position:absolute; inset:-5px; border-radius:50%;
+    border:1px solid var(--gold); animation:pulse 1.9s ease-out infinite;
+  }
+  @keyframes pulse{ 0%{transform:scale(.92);opacity:.8} 70%{transform:scale(1.22);opacity:0} 100%{opacity:0} }
+  .player .body{ flex:1; min-width:0; }
+  .player .row1{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:5px; }
+  .player .lbl{
+    font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .player .time{ font-size:10.5px; color:#9db3a6; font-variant-numeric:tabular-nums; flex:none; letter-spacing:.6px; }
+  .player .track{ position:relative; height:18px; display:flex; align-items:center; cursor:pointer; touch-action:none; }
+  .player .rail{ position:relative; width:100%; height:3px; background:rgba(201,164,92,.22); border-radius:999px; overflow:hidden; }
+  .player .fill{ position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg,var(--gold),var(--gold-soft)); }
+  .player .knob{
+    position:absolute; top:50%; left:0; width:11px; height:11px; margin-left:-5.5px; transform:translateY(-50%);
+    border-radius:50%; background:var(--gold-soft); box-shadow:0 0 0 1px rgba(201,164,92,.6);
+    pointer-events:none;
+  }
+
+  /* ---------- loading ---------- */
+  .loading{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:60;
+    background:rgba(251,246,234,.97); color:var(--green-800);
+    font-family:"Noto Sans Arabic",sans-serif; font-weight:700; font-size:14px;
+    padding:16px 26px; border-radius:2px; border:1px solid var(--gold-dim);
+    box-shadow:0 18px 40px rgba(0,0,0,.5); direction:rtl;
+    transition:opacity .3s ease, visibility .3s;
+  }
+  .loading.hide{ opacity:0; visibility:hidden; }
+
+  @media (min-width: 760px){
+    .stage{ padding:6px 64px 8px; }
+    .scroll{ padding:30px 38px 34px 42px; }
+    .goals{ flex-direction:row; gap:14px; }
+    .goal{ flex:1; flex-direction:column; }
+    .w{ grid-template-columns:60px 1fr 150px; }
+    .w .ico{ width:60px; height:60px; }
+    .cover .hero{ max-width:420px; }
+  }
+
+  @media print{
+    body{ background:#fff; overflow:visible; display:block; }
+    .topbar,.player,.nav,.cast,.loading{ display:none !important; }
+    .stage{ padding:0; display:block; }
+    .book{ max-width:none; height:auto; perspective:none; }
+    .leaf{ position:relative; inset:auto; visibility:visible !important; transform:none !important; page-break-after:always; }
+    .sheet{ position:relative; inset:auto; box-shadow:none; border:0; }
+    .scroll{ overflow:visible; padding:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand"><b>Deutsch mit Abdallah</b><span class="l2"> &nbsp;·&nbsp; Lektion 2</span></span>
+  <button class="pdfbtn" id="pdfbtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+    PDF
+  </button>
+</div>
+
+<div class="stage">
+  <div class="book" id="book">
+    <div class="cast" id="cast"></div>
+  </div>
+  <button class="nav prev" id="prev" aria-label="Vorherige Seite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button class="nav next" id="next" aria-label="Nächste Seite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</div>
+
+<div class="player off" id="player">
+  <button class="pp" id="pp" aria-label="Audio abspielen">
+    <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+    <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+  </button>
+  <div class="body">
+    <div class="row1"><span class="lbl" id="lbl">Seite 1 · Wortschatz</span><span class="time" id="time">0:00</span></div>
+    <div class="track" id="track"><div class="rail"><div class="fill" id="fill"></div></div><div class="knob" id="knob"></div></div>
+  </div>
+</div>
+
+<audio id="au" preload="auto" playsinline></audio>
+<div class="loading" id="loading">بيجهّز الكتاب…</div>
+
+<!-- ==================== COVER ==================== -->
+<template id="tpl-0">
+  <div class="scroll">
+    <div class="cover">
+      <div class="crest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5.5h7.2c.9 0 1.6.7 1.6 1.6V19c0-.9-.7-1.6-1.6-1.6H4V5.5Z"/>
+          <path d="M20 5.5h-7.2c-.9 0-1.6.7-1.6 1.6V19c0-.9.7-1.6 1.6-1.6H20V5.5Z"/>
+        </svg>
+      </div>
+      <div class="chips"><span class="lvl">A1 · A2</span><span class="lvl">DEUTSCH</span></div>
+      <h1><small>Lektion 2</small>Camping</h1>
+      <div class="ar">التخييم</div>
+      <div class="rule"></div>
+      <div class="sub">Wortschatz &amp; Geschichte</div>
+      <div class="subar">مفردات وقصة مصوّرة</div>
+      <div class="hero"><img id="coverimg" alt="Illustration: Zelt am See in der Nacht"></div>
+      <button class="cta" data-go="1"><span class="ar">افتح الكتاب</span></button>
+      <div class="hint">اسحب الصفحة عشان تقلّب</div>
+      <div class="foot">Deutsch mit Abdallah · عيّنة للمراجعة</div>
+    </div>
+  </div>
+  <div class="pfoot">
+    <span class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></span>
+    <span class="num">الغلاف</span>
+  </div>
+</template>
+
+<!-- ==================== PAGE 1 ==================== -->
+<template id="tpl-1">
+  <div class="scroll">
+    <div class="eyebrow"><span>Wortschatz</span><span class="ar">مفردات</span></div>
+    <h2 class="sec">Camping <span class="ar">التخييم</span><span class="count">14 Wörter</span></h2>
+    <div class="lede">أهداف الدرس: كلمات التخييم، قصة قصيرة، وأسئلة على النص.</div>
+
+    <div class="goals">
+      <div class="goal"><div class="n">1</div><div><div class="de">Neue Wörter zum Thema Camping lernen.</div><div class="ar">أتعلم كلمات جديدة عن التخييم.</div></div></div>
+      <div class="goal"><div class="n">2</div><div><div class="de">Eine kurze Geschichte verstehen.</div><div class="ar">أفهم قصة قصيرة عن رحلة تخييم.</div></div></div>
+      <div class="goal"><div class="n">3</div><div><div class="de">Fragen zum Text beantworten.</div><div class="ar">أجاوب على أسئلة النص.</div></div></div>
+    </div>
+
+    <h2 class="sec">Wortschatz <span class="ar">المفردات</span><span class="count">14</span></h2>
+    <div class="legend">
+      <span class="chip der">der</span><span class="chip die">die</span><span class="chip das">das</span>
+      <span class="note">der أزرق · die أحمر · das أخضر — دوس على الكلمة تسمعها</span>
+    </div>
+    <div class="voc" id="voc"></div>
+
+    <button class="cta" data-go="2" style="width:100%;margin-top:22px;display:flex;justify-content:center;">
+      <span class="ar">الصفحة التانية: القصة</span>
+    </button>
+  </div>
+  <div class="pfoot">
+    <span class="dots"><span class="dot"></span><span class="dot on"></span><span class="dot"></span></span>
+    <span class="num">صفحة ١ من ٣</span>
+    <span class="brandline">Lektion 2 · Camping</span>
+  </div>
+</template>
+
+<!-- ==================== PAGE 2 ==================== -->
+<template id="tpl-2">
+  <div class="scroll">
+    <div class="eyebrow"><span>Lesetext</span><span class="ar">قطعة قراءة</span></div>
+    <h2 class="sec">Am See <span class="ar">عند البحيرة</span><span class="count">10 Sätze</span></h2>
+
+    <div class="cover" style="min-height:0;padding:0;margin:0 0 14px;">
+      <div class="hero" style="margin-top:0;max-width:none;">
+        <img id="storyimg" alt="Illustration: Zelt, Lagerfeuer und See in der Nacht">
+      </div>
+    </div>
+
+    <div id="story"></div>
+
+    <h2 class="sec">Ägyptisch-Arabisch <span class="ar">الترجمة العامية</span></h2>
+    <div class="egy">
+      <p>يوم الجمعة، سارة وعمر بيروحوا بالعربية على البحيرة. معاهم خيمة صغيرة وشنطتين.</p>
+      <p>مكان التخييم في الغابة، وقريب من المية. الأول بيركّبوا الخيمة، وبعد كده عمر بيجمع حطب لنار المخيم.</p>
+      <p>بالليل بيطبخوا مكرونة، وبيقعدوا كتير حوالين النار. الدنيا بتضلم بسرعة، وبيشوفوا نجوم كتير في السما.</p>
+      <p>وبيتكلموا عن الطلعة اللي هيعملوها بكرة. وفي نص الليل سارة سمعت صوت حوالين الخيمة، فشالت الكشاف وبصّت برّه.</p>
+      <p>طلع قنفد صغير، وسارة ضحكت بهدوء.</p>
+    </div>
+
+    <h2 class="sec">Fragen zum Text <span class="ar">أسئلة فهم</span><span class="count">5</span></h2>
+    <div id="questions"></div>
+
+    <button class="cta" data-go="1" style="width:100%;margin-top:22px;display:flex;justify-content:center;">
+      <span class="ar">رجوع للمفردات</span>
+    </button>
+  </div>
+  <div class="pfoot">
+    <span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot on"></span></span>
+    <span class="num">صفحة ٢ من ٣</span>
+    <span class="brandline">Lektion 2 · Camping</span>
+  </div>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  var WORDS = [
+    ["das","Zelt","الخيمة","Unser <b>Zelt</b> ist klein und grün.",0,0],
+    ["der","Rucksack","شنطة الظهر","Ich packe meinen <b>Rucksack</b>.",1,0],
+    ["der","Schlafsack","كيس النوم","Im <b>Schlafsack</b> ist es warm.",2,0],
+    ["die","Isomatte","الفرشة (المشمّع)","Die <b>Isomatte</b> liegt unter dem Schlafsack.",3,0],
+    ["die","Taschenlampe","الكشاف","Die <b>Taschenlampe</b> ist sehr hell.",4,0],
+    ["das","Lagerfeuer","نار المخيم","Am Abend machen wir ein <b>Lagerfeuer</b>.",5,0],
+    ["der","Campingplatz","مكان التخييم","Der <b>Campingplatz</b> ist ruhig und sauber.",6,0],
+    ["der","Wald","الغابة","Wir wandern durch den <b>Wald</b>.",0,1],
+    ["der","See","البحيرة","Im <b>See</b> kann man schwimmen.",1,1],
+    ["die","Wanderung","الطلعة (مشي طويل)","Am Morgen machen wir eine <b>Wanderung</b>.",2,1],
+    ["die","Mücke","الناموسة","Eine <b>Mücke</b> fliegt ins Zelt.",3,1],
+    ["der","Stern","النجمة","Am Abend sehen wir viele <b>Sterne</b>.",4,1],
+    ["die","Landkarte","الخريطة","Wir lesen die <b>Landkarte</b>.",5,1],
+    ["die","Jacke","الجاكيت","Nimm eine warme <b>Jacke</b> mit.",6,1]
+  ];
+  var STORY = [
+    ["Am Freitag fahren Sara und Omar mit dem Auto an den See.","يوم الجمعة، سارة وعمر يسافران بالسيارة إلى البحيرة."],
+    ["Sie haben ein kleines Zelt und zwei Rucksäcke dabei.","معهما خيمة صغيرة وحقيبتا ظهر."],
+    ["Der Campingplatz liegt im Wald, nicht weit vom Wasser.","مكان التخييم يقع في الغابة، ليس بعيدًا عن الماء."],
+    ["Zuerst bauen sie das Zelt auf, danach sammelt Omar Holz für das Lagerfeuer.","أولًا ينصبان الخيمة، بعد ذلك يجمع عمر حطبًا لنار المخيم."],
+    ["Am Abend kochen sie Nudeln und sitzen lange am Feuer.","في المساء يطبخان المعكرونة ويجلسان طويلًا عند النار."],
+    ["Es wird schnell dunkel, und am Himmel sehen sie viele Sterne.","يُظلم الجو بسرعة، وفي السماء يريان نجومًا كثيرة."],
+    ["Sie sprechen über die Wanderung am nächsten Tag.","يتحدثان عن الرحلة سيرًا على الأقدام في اليوم التالي."],
+    ["In der Nacht hört Sara ein Geräusch am Zelt.","في الليل تسمع سارة صوتًا عند الخيمة."],
+    ["Sie nimmt die Taschenlampe und schaut nach draußen.","تأخذ المصباح اليدوي وتنظر إلى الخارج."],
+    ["Es ist nur ein kleiner Igel, und Sara lacht leise.","إنه فقط قنفذ صغير، وتضحك سارة بهدوء."]
+  ];
+  var QUESTIONS = [
+    ["Wohin fahren Sara und Omar am Freitag?","Sie fahren an den See.","سارة وعمر بيروحوا فين يوم الجمعة؟"],
+    ["Wo liegt der Campingplatz?","Er liegt im Wald, nicht weit vom Wasser.","مكان التخييم موجود فين؟"],
+    ["Was sammelt Omar?","Er sammelt Holz für das Lagerfeuer.","عمر بيجمع إيه؟"],
+    ["Was machen sie am Abend?","Sie kochen Nudeln und sitzen am Feuer.","بيعملوا إيه بالليل؟"],
+    ["Was hört Sara in der Nacht?","Sie hört ein Geräusch am Zelt. Es ist ein kleiner Igel.","سارة سمعت إيه في نص الليل؟"]
+  ];
+
+  var ASSET_FILES = {
+    icons: ["assets/icons.b64"],
+    story: ["assets/story.b64"],
+    a1: ["assets/a1a.b64", "assets/a1b.b64"],
+    a2: ["assets/b2a.b64", "assets/b2b.b64", "assets/b2c.b64"]
+  };
+  var LABELS = ["", "Seite 1 · Wortschatz", "Seite 2 · Lesetext"];
+  var SPEAK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3l4 3V6L7 9H4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+
+  var book = document.getElementById("book");
+  var cast = document.getElementById("cast");
+  var stage = document.querySelector(".stage");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var playerEl = document.getElementById("player");
+  var au = document.getElementById("au");
+  var ppBtn = document.getElementById("pp");
+  var fill = document.getElementById("fill");
+  var knob = document.getElementById("knob");
+  var timeEl = document.getElementById("time");
+  var lblEl = document.getElementById("lbl");
+  var trackEl = document.getElementById("track");
+  var loadingEl = document.getElementById("loading");
+
+  var TRACKS = ["", "", ""];
+  var DUR = 760, EASE = "cubic-bezier(.32,.02,.24,1)", FLIP = 176;
+  var cur = 0, busy = false, leaves = [], audioIndex = -1;
+
+  /* ---------- speech ---------- */
+  function speak(text){
+    if (!("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- content ---------- */
+  function buildVocab(root){
+    var host = root.querySelector("#voc");
+    if (!host) return;
+    host.innerHTML = WORDS.map(function(w){
+      return '<div class="w">' +
+        '<div class="ico" style="--c:' + w[4] + ';--r:' + w[5] + '"></div>' +
+        '<div class="main"><div class="head"><span class="art ' + w[0] + '">' + w[0] + '</span>' +
+        '<span class="noun">' + w[1] + '</span>' +
+        '<button class="say" data-say="' + w[0] + ' ' + w[1] + '" aria-label="Aussprache">' + SPEAK_ICON + '</button></div>' +
+        '<div class="ex">' + w[3] + '</div></div>' +
+        '<div class="mean">' + w[2] + '</div></div>';
+    }).join("");
+  }
+  function buildStory(root){
+    var host = root.querySelector("#story");
+    if (!host) return;
+    host.innerHTML = STORY.map(function(s, i){
+      var plain = s[0].replace(/<[^>]+>/g, "");
+      return '<div class="row"><div class="de"><span class="n">' + (i+1) + '</span><span>' + s[0] +
+        '<button class="say" data-say="' + plain.replace(/"/g,"&quot;") + '" aria-label="Satz hören">' + SPEAK_ICON + '</button>' +
+        '</span></div><div class="lit">' + s[1] + '</div></div>';
+    }).join("");
+  }
+  function buildQuestions(root){
+    var host = root.querySelector("#questions");
+    if (!host) return;
+    host.innerHTML = QUESTIONS.map(function(q, i){
+      return '<div class="q"><div class="qd"><span class="n">' + (i+1) + '</span><span>' + q[0] + '</span></div>' +
+             '<div class="ans"><span class="lbl">Antwort</span>' + q[1] + '</div>' +
+             '<div class="ansar">' + q[2] + '</div></div>';
+    }).join("");
+  }
+
+  /* ---------- assets ---------- */
+  function readB64(paths){
+    return Promise.all(paths.map(function(p){
+      return fetch(p).then(function(r){ if (!r.ok) throw new Error(p); return r.text(); });
+    })).then(function(parts){ return parts.join("").replace(/\s+/g, ""); });
+  }
+  function toBlobURL(b64, type){
+    var bin = atob(b64), n = bin.length, arr = new Uint8Array(n);
+    for (var i = 0; i < n; i++) arr[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([arr], { type: type }));
+  }
+
+  /* ---------- leaves ---------- */
+  function makeLeaf(index){
+    var d = document.createElement("div");
+    d.className = "leaf";
+    var sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.appendChild(document.getElementById("tpl-" + index).content.cloneNode(true));
+    d.appendChild(sheet);
+    d.style.zIndex = index === 0 ? 3 : 1;
+    d.style.visibility = index === 0 ? "visible" : "hidden";
+    book.appendChild(d);
+    leaves.push(d);
+  }
+  function hud(){
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === leaves.length - 1;
+    playerEl.classList.toggle("off", cur === 0);
+  }
+
+  /* ---------- audio ---------- */
+  function fmt(t){
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function paint(){
+    var d = au.duration || 0, c = au.currentTime || 0, pct = d ? (c/d)*100 : 0;
+    fill.style.width = pct + "%";
+    knob.style.left = pct + "%";
+    timeEl.textContent = fmt(c) + " / " + fmt(d);
+  }
+  function setPlaying(on){
+    ppBtn.classList.toggle("playing", !!on);
+    if (on) ppBtn.classList.remove("blocked");
+  }
+  function attemptPlay(){
+    var p = au.play();
+    if (p && p.catch) p.catch(function(){ ppBtn.classList.add("blocked"); setPlaying(false); });
+  }
+  function loadTrack(i, autoplay){
+    audioIndex = i;
+    au.pause();
+    au.src = TRACKS[i] || "";
+    lblEl.textContent = LABELS[i] || "";
+    fill.style.width = "0%"; knob.style.left = "0%"; timeEl.textContent = "0:00";
+    setPlaying(false);
+    if (autoplay && TRACKS[i]) attemptPlay();
+  }
+  ppBtn.addEventListener("click", function(){
+    ppBtn.classList.remove("blocked");
+    if (!au.src) return;
+    if (au.paused) attemptPlay(); else au.pause();
+  });
+  au.addEventListener("play", function(){ setPlaying(true); });
+  au.addEventListener("pause", function(){ setPlaying(false); });
+  au.addEventListener("timeupdate", paint);
+  au.addEventListener("loadedmetadata", paint);
+  au.addEventListener("ended", function(){ setPlaying(false); paint(); });
+
+  var seeking = false;
+  function seekTo(clientX){
+    var r = trackEl.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    if (au.duration){ au.currentTime = ratio * au.duration; paint(); }
+  }
+  trackEl.addEventListener("pointerdown", function(e){ seeking = true; trackEl.setPointerCapture(e.pointerId); seekTo(e.clientX); });
+  trackEl.addEventListener("pointermove", function(e){ if (seeking) seekTo(e.clientX); });
+  trackEl.addEventListener("pointerup", function(){ seeking = false; });
+  trackEl.addEventListener("pointercancel", function(){ seeking = false; });
+
+  /* ---------- page turn ---------- */
+  function clean(el){ el.style.transition = ""; el.classList.remove("turning"); }
+
+  function goTo(target, autoplay){
+    if (busy || target === cur || target < 0 || target >= leaves.length) return;
+    busy = true;
+    var forward = target > cur;
+    var out = leaves[cur], inc = leaves[target];
+    loadTrack(target, autoplay !== false);
+
+    inc.style.transition = "none";
+    inc.style.transform = forward ? "rotateY(0deg)" : "rotateY(-" + FLIP + "deg)";
+    inc.style.visibility = "visible";
+    inc.style.zIndex = 3;
+    out.style.zIndex = forward ? 2 : 1;
+    inc.classList.add("turning");
+    cast.classList.add("on");
+    void inc.offsetWidth;
+    inc.style.transition = "transform " + DUR + "ms " + EASE;
+    inc.style.transform = "rotateY(0deg)";
+
+    window.setTimeout(function(){
+      clean(inc);
+      inc.style.transform = "rotateY(0deg)";
+      out.style.visibility = "hidden";
+      cast.classList.remove("on");
+      cur = target;
+      busy = false;
+      hud();
+    }, DUR + 40);
+  }
+
+  nextBtn.addEventListener("click", function(){ goTo(cur + 1); });
+  prevBtn.addEventListener("click", function(){ goTo(cur - 1); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); goTo(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); goTo(cur - 1); }
+  });
+
+  var drag = null;
+  stage.addEventListener("pointerdown", function(e){
+    if (busy) return;
+    if (e.target.closest && e.target.closest("button")) return;
+    drag = { x:e.clientX, y:e.clientY, axis:null };
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (!drag || busy) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.axis){
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (drag.axis === "y"){ drag = null; return; }
+    }
+    drag.dx = dx;
+  });
+  function endDrag(){
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.axis || typeof d.dx !== "number") return;
+    if (d.dx < -60) goTo(cur + 1);
+    else if (d.dx > 60) goTo(cur - 1);
+  }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  document.addEventListener("click", function(e){
+    var say = e.target.closest && e.target.closest("[data-say]");
+    if (say){ speak(say.getAttribute("data-say")); return; }
+    var go = e.target.closest && e.target.closest("[data-go]");
+    if (go) goTo(parseInt(go.getAttribute("data-go"), 10));
+  });
+
+  document.getElementById("pdfbtn").addEventListener("click", function(){ window.print(); });
+
+  /* ---------- boot ---------- */
+  function start(){
+    makeLeaf(0); makeLeaf(1); makeLeaf(2);
+    buildVocab(leaves[1]);
+    buildStory(leaves[2]);
+    buildQuestions(leaves[2]);
+    leaves[0].querySelector("#coverimg").src = window.__storyURL;
+    leaves[2].querySelector("#storyimg").src = window.__storyURL;
+    document.documentElement.style.setProperty("--sprite", "url(" + window.__iconsURL + ")");
+    hud();
+    if (location.hash === "#p1") goTo(1, false);
+    else if (location.hash === "#p2") goTo(2, false);
+    if (loadingEl) loadingEl.classList.add("hide");
+  }
+
+  Promise.all([
+    readB64(ASSET_FILES.icons),
+    readB64(ASSET_FILES.story),
+    readB64(ASSET_FILES.a1),
+    readB64(ASSET_FILES.a2)
+  ]).then(function(res){
+    window.__iconsURL = toBlobURL(res[0], "image/webp");
+    window.__storyURL = toBlobURL(res[1], "image/webp");
+    TRACKS[1] = toBlobURL(res[2], "audio/mp4");
+    TRACKS[2] = toBlobURL(res[3], "audio/mp4");
+    start();
+  }).catch(function(err){
+    if (loadingEl) loadingEl.textContent = "مش قادر يحمّل الملفات. جرّب تحديث الصفحة.";
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
