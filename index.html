@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b2415">
+<title>Deutsch mit Abdallah — Lektion 2: Camping</title>
+<style>
+  :root{
+    --paper:#fffdf8;
+    --ink:#23252b;
+    --muted:#6f6459;
+    --accent:#c8401c;
+    --accent2:#e8622a;
+    --der:#1f5fbf;
+    --die:#b3244f;
+    --das:#1a7448;
+    --line:#e9dccd;
+    --book-w: 100%;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family: "Carlito", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 70% at 50% -8%, #7a4c2a 0%, #54341f 42%, #3a2313 72%, #2a1809 100%);
+    background-attachment: fixed;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    user-select:none; -webkit-user-select:none;
+  }
+  body:before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:repeating-linear-gradient(94deg, rgba(255,255,255,.035) 0 2px, rgba(0,0,0,.03) 2px 5px, rgba(0,0,0,0) 5px 13px);
+    opacity:.55;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:relative; z-index:5; flex:none;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 14px 8px;
+    color:#f6e7d6;
+  }
+  .topbar .brand{
+    font-size:12px; letter-spacing:2.4px; text-transform:uppercase; font-weight:700;
+    color:#f0d9c2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .topbar .brand b{ color:#ffb27a; }
+  .pdfbtn{
+    flex:none; display:inline-flex; align-items:center; gap:6px;
+    border:.8px solid rgba(255,231,210,.55); background:rgba(255,255,255,.10);
+    color:#ffe9d6; font:inherit; font-size:12px; font-weight:700; letter-spacing:.2px;
+    border-radius:999px; padding:7px 12px; cursor:pointer;
+    backdrop-filter:blur(4px);
+  }
+  .pdfbtn:active{ transform:scale(.97); }
+  .pdfbtn svg{ width:14px; height:14px; }
+
+  /* ---------- book stage ---------- */
+  .stage{
+    position:relative; z-index:2; flex:1; min-height:0;
+    display:flex; align-items:stretch; justify-content:center;
+    padding:0 10px 4px;
+  }
+  .book{
+    position:relative; width:100%; max-width:820px; height:100%;
+    perspective:2200px; perspective-origin:50% 40%;
+  }
+  .leaf{
+    position:absolute; inset:0;
+    transform-origin:left center;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    will-change:transform;
+  }
+  .sheet{
+    position:absolute; inset:0;
+    border-radius:8px;
+    background:
+      radial-gradient(150% 90% at 50% 0%, #fffefa 0%, #fdf8ef 55%, #f8efe1 100%);
+    box-shadow:
+      0 22px 44px rgba(20,10,2,.45),
+      0 4px 10px rgba(20,10,2,.25),
+      inset 0 0 0 1px rgba(190,160,130,.28);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  /* stacked page edges on the right */
+  .sheet:before{
+    content:""; position:absolute; top:6px; bottom:6px; right:0; width:4px;
+    background:repeating-linear-gradient(180deg,#f3e8d9 0 3px,#e4d5c2 3px 4px);
+    border-radius:0 8px 8px 0; opacity:.9;
+  }
+  /* inner spine shading on the left */
+  .sheet:after{
+    content:""; position:absolute; top:0; bottom:0; left:0; width:26px; pointer-events:none;
+    background:linear-gradient(90deg, rgba(120,85,55,.16), rgba(120,85,55,0));
+  }
+  .scroll{
+    position:relative; z-index:1; flex:1; min-height:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:16px 16px 22px 22px;
+    overscroll-behavior:contain;
+  }
+  .leaf.turning .sheet{ box-shadow:0 28px 60px rgba(20,10,2,.55); }
+  .leaf.turning:after{
+    content:""; position:absolute; inset:0; border-radius:8px; pointer-events:none;
+    background:linear-gradient(90deg, rgba(60,30,5,.30), rgba(60,30,5,.06) 45%, rgba(60,30,5,0) 75%);
+  }
+  .cast{
+    position:absolute; inset:0; border-radius:8px; pointer-events:none; z-index:0;
+    background:linear-gradient(90deg, rgba(30,15,2,.35), rgba(30,15,2,0) 60%);
+    opacity:0; transition:opacity .4s ease;
+  }
+  .cast.on{ opacity:1; }
+
+  /* ---------- page header ---------- */
+  .banner{
+    border-radius:12px; padding:14px 16px;
+    background:linear-gradient(105deg,#f7a03c 0%,#f2703a 48%,#d63a2c 100%);
+    box-shadow:0 6px 16px rgba(200,64,28,.25);
+    color:#fff; display:flex; align-items:center; gap:12px;
+  }
+  .banner .pill{
+    background:#fff; color:#c8401c; border-radius:999px; padding:5px 12px;
+    font-weight:700; font-size:12px; letter-spacing:1px; white-space:nowrap;
+  }
+  .banner .pill b{ font-size:20px; }
+  .banner .ttl{ font-size:clamp(24px,7vw,34px); font-weight:700; line-height:1; }
+  .banner .ar{ display:block; font-size:clamp(15px,4.2vw,19px); margin-top:4px; opacity:.95;
+    font-family:"Noto Sans Arabic",-apple-system,"Segoe UI",sans-serif; }
+
+  .slim{
+    border-radius:10px; padding:10px 14px; display:flex; align-items:center; gap:10px;
+    background:linear-gradient(105deg,#f7a03c 0%,#f2703a 48%,#d63a2c 100%);
+    color:#fff; box-shadow:0 5px 14px rgba(200,64,28,.22);
+  }
+  .slim .lbl{ background:#fff; color:#b8301f; border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; letter-spacing:1px; }
+  .slim .ttl{ font-size:15px; font-weight:700; }
+  .slim .ar{ margin-left:auto; font-family:"Noto Sans Arabic",sans-serif; font-size:14px; font-weight:700; }
+
+  /* ---------- section titles ---------- */
+  .sec{
+    display:flex; align-items:center; gap:10px; margin:18px 0 10px;
+    color:#b8471f; font-weight:700; font-size:clamp(15px,4.3vw,18px); letter-spacing:.3px;
+  }
+  .sec .ar{ font-family:"Noto Sans Arabic",sans-serif; font-size:clamp(15px,4.3vw,18px); }
+  .sec .rule{ flex:1; height:1px; background:var(--line); }
+  .sec .count{
+    font-size:11px; letter-spacing:1px; color:#a08471; background:#f7ece1;
+    border-radius:999px; padding:3px 9px;
+  }
+
+  /* ---------- goals ---------- */
+  .goals{ display:flex; flex-direction:column; gap:8px; }
+  .goal{ display:flex; gap:10px; align-items:flex-start; }
+  .goal .n{
+    flex:none; width:24px; height:24px; border-radius:50%;
+    background:#fdece1; color:#d3481f; font-weight:700; font-size:13px;
+    display:grid; place-items:center; margin-top:2px;
+  }
+  .goal .txt{ flex:1; }
+  .goal .de{ font-size:clamp(15px,4.1vw,17px); line-height:1.35; font-weight:700; }
+  .goal .ar{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(14px,3.9vw,16px); line-height:1.75; color:var(--muted); margin-top:2px;
+  }
+
+  /* ---------- vocabulary ---------- */
+  .legend{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .chip{ font-weight:700; border-radius:999px; padding:2px 9px; font-size:12px; }
+  .der{ color:var(--der); background:#e7effb; }
+  .die{ color:var(--die); background:#fce7ee; }
+  .das{ color:var(--das); background:#e3f4ea; }
+  .legend .note{ font-family:"Noto Sans Arabic",sans-serif; direction:rtl; margin-left:auto; font-size:12px; }
+
+  .voc{ display:flex; flex-direction:column; }
+  .w{
+    display:grid; grid-template-columns:46px 1fr auto; gap:10px; align-items:center;
+    padding:9px 0; border-bottom:1px solid var(--line);
+  }
+  .w:last-child{ border-bottom:none; }
+  .w .ico{
+    width:46px; height:46px; border-radius:11px; background:#fff;
+    border:1px solid #f2e3d6; box-shadow:0 1px 3px rgba(150,100,60,.10);
+    background-image:var(--sprite); background-size:700% 200%;
+    background-position:calc(var(--c) * 100% / 6) calc(var(--r) * 100%);
+    background-repeat:no-repeat;
+  }
+  .w .main{ min-width:0; }
+  .w .head{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
+  .w .art{ font-weight:700; font-size:clamp(15px,4.1vw,17px); }
+  .w .noun{ font-weight:700; font-size:clamp(17px,4.8vw,20px); letter-spacing:.2px; }
+  .w .ex{
+    font-size:clamp(13px,3.6vw,15px); color:#6b6f76; line-height:1.35; margin-top:2px;
+  }
+  .w .ex b{ color:var(--accent); }
+  .w .mean{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(15px,4.2vw,18px); color:#33363c; white-space:nowrap;
+  }
+
+  /* ---------- story ---------- */
+  .illus{
+    width:100%; border-radius:12px; overflow:hidden; margin:2px 0 4px;
+    box-shadow:0 8px 20px rgba(60,30,10,.18); border:1px solid #efdfd0;
+    background:#12202b;
+  }
+  .illus img{ width:100%; height:auto; display:block; }
+  .illus .cap{
+    font-size:11px; font-style:italic; color:#f0e3d6; background:rgba(0,0,0,.45);
+    padding:4px 10px; text-align:right; margin-top:-26px; position:relative;
+  }
+  .row{
+    padding:10px 0; border-bottom:1px solid var(--line);
+  }
+  .row:last-child{ border-bottom:none; }
+  .row .de{
+    display:flex; gap:9px; align-items:flex-start;
+    font-size:clamp(16px,4.4vw,19px); line-height:1.35; font-weight:600;
+  }
+  .row .de .n{
+    flex:none; width:22px; height:22px; border-radius:50%; background:#fdece1; color:#d3481f;
+    font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:3px;
+  }
+  .row .lit{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(14px,3.9vw,16px); line-height:1.7; color:#7a6a5c;
+    margin:3px 0 0 31px; padding-right:10px; border-right:2px solid #f0dcd2;
+  }
+  .egy{ background:#fdf6ee; border-radius:12px; padding:12px 14px; border:1px solid #f2e3d4; }
+  .egy p{
+    font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(15px,4.1vw,18px); line-height:1.95; color:#2f3238; margin:0 0 8px;
+  }
+  .egy p:last-child{ margin-bottom:0; }
+
+  .q{ padding:11px 0; border-bottom:1px dashed #e9dccd; }
+  .q:last-child{ border-bottom:none; }
+  .q .qd{
+    display:flex; gap:9px; align-items:flex-start;
+    font-size:clamp(15px,4.2vw,18px); font-weight:700; line-height:1.3;
+  }
+  .q .qd .n{
+    flex:none; width:22px; height:22px; border-radius:6px; background:var(--accent2); color:#fff;
+    font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:2px;
+  }
+  .q .ans{ margin:5px 0 0 31px; font-size:clamp(14px,3.8vw,16px); color:#1a7448; line-height:1.35; }
+  .q .ans .lbl{ font-size:10px; letter-spacing:1px; color:#9aa0a7; font-weight:700; margin-right:6px; }
+  .q .ansar{
+    margin:3px 0 0 31px; font-family:"Noto Sans Arabic",sans-serif; direction:rtl; text-align:right;
+    font-size:clamp(13px,3.6vw,15px); color:#8a7a6b;
+  }
+
+  /* ---------- page footer / nav ---------- */
+  .pfoot{
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:8px 16px 10px 22px; border-top:1px solid var(--line);
+    font-size:11px; letter-spacing:.6px; color:#a08e7d; background:rgba(255,252,246,.6);
+  }
+  .pfoot .name{ color:#b8471f; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+  .pfoot .num{ font-weight:700; color:#b8471f; font-size:13px; direction:ltr; unicode-bidi:isolate; }
+
+  /* next-page button inside the paper */
+  .nextbtn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin:18px 0 4px; width:100%;
+    border:none; border-radius:12px; padding:14px 16px; cursor:pointer;
+    background:linear-gradient(105deg,#f7a03c,#e8622a);
+    color:#fff; font:inherit; font-weight:700; font-size:clamp(15px,4.2vw,17px);
+    box-shadow:0 6px 16px rgba(200,64,28,.28);
+  }
+  .nextbtn:active{ transform:translateY(1px); }
+  .nextbtn .ar{ font-family:"Noto Sans Arabic",sans-serif; font-weight:700; }
+  .nextbtn svg{ width:18px; height:18px; }
+
+  /* big side arrows (desktop) */
+  .nav{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:46px; height:46px; border-radius:50%; border:none; padding:0;
+    background:rgba(255,246,235,.94); color:#c8401c; cursor:pointer;
+    display:grid; place-items:center; z-index:20;
+    box-shadow:0 8px 20px rgba(20,10,2,.35);
+  }
+  .nav svg{ width:22px; height:22px; }
+  .nav.prev{ left:-56px; }
+  .nav.next{ right:-56px; }
+  .nav[disabled]{ opacity:0; pointer-events:none; }
+  @media (max-width: 900px){ .nav{ display:none; } }
+
+  /* ---------- audio bar ---------- */
+  .player{
+    position:relative; z-index:6; flex:none;
+    margin:0 auto 8px; width:min(560px, calc(100% - 20px));
+    display:flex; align-items:center; gap:10px;
+    background:rgba(255,250,242,.96);
+    border-radius:14px; padding:8px 12px 8px 8px;
+    box-shadow:0 10px 24px rgba(20,10,2,.35);
+  }
+  .player .pp{
+    flex:none; width:46px; height:46px; border-radius:50%; border:none; padding:0;
+    background:linear-gradient(140deg,#f2703a,#d63a2c); color:#fff;
+    display:grid; place-items:center; cursor:pointer;
+    box-shadow:0 4px 12px rgba(214,58,44,.35); position:relative;
+  }
+  .player .pp svg{ width:20px; height:20px; }
+  .player .pp .ic-pause{ display:none; }
+  .player .pp.playing .ic-play{ display:none; }
+  .player .pp.playing .ic-pause{ display:block; }
+  .player .pp.blocked:after{
+    content:""; position:absolute; inset:-5px; border-radius:50%;
+    border:2px solid rgba(214,58,44,.5); animation:pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse{ 0%{transform:scale(.92);opacity:.85} 70%{transform:scale(1.2);opacity:0} 100%{opacity:0} }
+  .player .body{ flex:1; min-width:0; }
+  .player .row1{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px; }
+  .player .lbl{ font-size:12px; font-weight:700; color:#b8471f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .player .time{ font-size:11px; color:#9a8f88; font-variant-numeric:tabular-nums; flex:none; }
+  .player .track{ position:relative; height:20px; display:flex; align-items:center; cursor:pointer; touch-action:none; }
+  .player .rail{ position:relative; width:100%; height:6px; border-radius:999px; background:#efe0d3; overflow:hidden; }
+  .player .fill{ position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; background:linear-gradient(90deg,#f7a03c,#e8622a); }
+  .player .knob{
+    position:absolute; top:50%; left:0; width:14px; height:14px; margin-left:-7px; transform:translateY(-50%);
+    border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(160,80,40,.35), 0 0 0 1px rgba(214,58,44,.25);
+    pointer-events:none;
+  }
+
+  /* ---------- loading ---------- */
+  .loading{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:60;
+    background:rgba(255,251,244,.97); color:#b8471f; font-weight:700; font-size:14px;
+    padding:16px 24px; border-radius:14px; box-shadow:0 14px 34px rgba(20,10,2,.45);
+    direction:rtl; font-family:"Noto Sans Arabic",sans-serif;
+    transition:opacity .3s ease, visibility .3s;
+  }
+  .loading.hide{ opacity:0; visibility:hidden; }
+
+  /* desktop: a wider sheet with two-column reading where it helps */
+  @media (min-width: 760px){
+    .stage{ padding:6px 70px 8px; }
+    .scroll{ padding:26px 34px 30px 40px; }
+    .goals{ flex-direction:row; gap:14px; }
+    .goal{ flex:1; background:#fffdf9; border:1px solid var(--line); border-top:3px solid #ef7d33; border-radius:10px; padding:12px; }
+    .w{ grid-template-columns:56px 1fr 150px; }
+    .w .ico{ width:56px; height:56px; border-radius:13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand"><b>Deutsch mit Abdallah</b></span>
+  <button class="pdfbtn" id="pdfbtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+    PDF
+  </button>
+</div>
+
+<div class="stage">
+  <div class="book" id="book">
+    <div class="cast" id="cast"></div>
+  </div>
+  <button class="nav prev" id="prev" aria-label="Vorherige Seite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button class="nav next" id="next" aria-label="Nächste Seite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</div>
+
+<div class="player" id="player">
+  <button class="pp" id="pp" aria-label="Audio abspielen">
+    <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+    <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+  </button>
+  <div class="body">
+    <div class="row1"><span class="lbl" id="lbl">Seite 1 · Wortschatz</span><span class="time" id="time">0:00</span></div>
+    <div class="track" id="track"><div class="rail"><div class="fill" id="fill"></div></div><div class="knob" id="knob"></div></div>
+  </div>
+</div>
+
+<audio id="au" preload="auto" playsinline></audio>
+<div class="loading" id="loading">بيجهّز الكتاب…</div>
+
+<!-- ==================== PAGE 1 ==================== -->
+<template id="tpl-1">
+  <div class="scroll">
+    <div class="banner">
+      <span class="pill">LEKTION <b>2</b></span>
+      <div>
+        <div class="ttl">Camping</div>
+        <span class="ar">التخييم</span>
+      </div>
+    </div>
+
+    <div class="sec"><span>Lernziele</span><span class="ar">أهداف الدرس</span><span class="rule"></span><span class="count">3</span></div>
+    <div class="goals">
+      <div class="goal"><div class="n">1</div><div class="txt">
+        <div class="de">Neue Wörter zum Thema Camping lernen.</div>
+        <div class="ar">أتعلم كلمات جديدة عن التخييم.</div>
+      </div></div>
+      <div class="goal"><div class="n">2</div><div class="txt">
+        <div class="de">Eine kurze Geschichte über einen Campingausflug verstehen.</div>
+        <div class="ar">أفهم قصة قصيرة عن رحلة تخييم.</div>
+      </div></div>
+      <div class="goal"><div class="n">3</div><div class="txt">
+        <div class="de">Fragen zum Text beantworten und eigene Sätze schreiben.</div>
+        <div class="ar">أجاوب على أسئلة النص وأكتب جمل.</div>
+      </div></div>
+    </div>
+
+    <div class="sec"><span>Wortschatz</span><span class="ar">مفردات</span><span class="rule"></span><span class="count">14 WÖRTER</span></div>
+    <div class="legend">
+      <span class="chip der">der</span><span class="chip die">die</span><span class="chip das">das</span>
+      <span class="note">der أزرق · die أحمر · das أخضر</span>
+    </div>
+
+    <div class="voc" id="voc"></div>
+
+    <button class="nextbtn" data-go="1">
+      <span class="ar">الصفحة التانية: القصة</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
+    </button>
+  </div>
+  <div class="pfoot">
+    <span class="name">Deutsch mit Abdallah</span>
+    <span>درس ٢ · التخييم</span>
+    <span class="num">1 / 2</span>
+  </div>
+</template>
+
+<!-- ==================== PAGE 2 ==================== -->
+<template id="tpl-2">
+  <div class="scroll">
+    <div class="slim">
+      <span class="lbl">LEKTION 2</span>
+      <span class="ttl">Camping</span>
+      <span class="ar">التخييم</span>
+    </div>
+
+    <div class="illus">
+      <img id="storyimg" alt="Illustration: Zelt, Lagerfeuer und See in der Nacht">
+      <div class="cap">Am Abend am See</div>
+    </div>
+
+    <div class="sec"><span>Lesetext</span><span class="ar">قطعة قراءة</span><span class="rule"></span><span class="count">10 SÄTZE</span></div>
+    <div id="story"></div>
+
+    <div class="sec"><span>Ägyptisch-Arabisch</span><span class="ar">الترجمة العامية</span><span class="rule"></span></div>
+    <div class="egy">
+      <p>يوم الجمعة، سارة وعمر بيروحوا بالعربية على البحيرة. معاهم خيمة صغيرة وشنطتين.</p>
+      <p>مكان التخييم في الغابة، وقريب من المية. الأول بيركّبوا الخيمة، وبعد كده عمر بيجمع حطب لنار المخيم.</p>
+      <p>بالليل بيطبخوا مكرونة، وبيقعدوا كتير حوالين النار. الدنيا بتضلم بسرعة، وبيشوفوا نجوم كتير في السما.</p>
+      <p>وبيتكلموا عن الطلعة اللي هيعملوها بكرة. وفي نص الليل سارة سمعت صوت حوالين الخيمة، فشالت الكشاف وبصّت برّه.</p>
+      <p>طلع قنفد صغير، وسارة ضحكت بهدوء.</p>
+    </div>
+
+    <div class="sec"><span>Fragen zum Text</span><span class="ar">أسئلة فهم</span><span class="rule"></span><span class="count">5</span></div>
+    <div id="questions"></div>
+
+    <button class="nextbtn" data-go="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m0 0l6-6m-6 6l6 6"/></svg>
+      <span class="ar">الصفحة الأولى: الكلمات</span>
+    </button>
+  </div>
+  <div class="pfoot">
+    <span class="name">Deutsch mit Abdallah</span>
+    <span>درس ٢ · التخييم</span>
+    <span class="num">2 / 2</span>
+  </div>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  var WORDS = [
+    ["das","Zelt","الخيمة","Unser <b>Zelt</b> ist klein und grün.",0,0],
+    ["der","Rucksack","شنطة الظهر","Ich packe meinen <b>Rucksack</b>.",1,0],
+    ["der","Schlafsack","كيس النوم","Im <b>Schlafsack</b> ist es warm.",2,0],
+    ["die","Isomatte","الفرشة (المشمّع)","Die <b>Isomatte</b> liegt unter dem Schlafsack.",3,0],
+    ["die","Taschenlampe","الكشاف","Die <b>Taschenlampe</b> ist sehr hell.",4,0],
+    ["das","Lagerfeuer","نار المخيم","Am Abend machen wir ein <b>Lagerfeuer</b>.",5,0],
+    ["der","Campingplatz","مكان التخييم","Der <b>Campingplatz</b> ist ruhig und sauber.",6,0],
+    ["der","Wald","الغابة","Wir wandern durch den <b>Wald</b>.",0,1],
+    ["der","See","البحيرة","Im <b>See</b> kann man schwimmen.",1,1],
+    ["die","Wanderung","الطلعة (مشي طويل)","Am Morgen machen wir eine <b>Wanderung</b>.",2,1],
+    ["die","Mücke","الناموسة","Eine <b>Mücke</b> fliegt ins Zelt.",3,1],
+    ["der","Stern","النجمة","Am Abend sehen wir viele <b>Sterne</b>.",4,1],
+    ["die","Landkarte","الخريطة","Wir lesen die <b>Landkarte</b>.",5,1],
+    ["die","Jacke","الجاكيت","Nimm eine warme <b>Jacke</b> mit.",6,1]
+  ];
+
+  var STORY = [
+    ["Am Freitag fahren Sara und Omar mit dem Auto an den See.","يوم الجمعة، سارة وعمر يسافران بالسيارة إلى البحيرة."],
+    ["Sie haben ein kleines Zelt und zwei Rucksäcke dabei.","معهما خيمة صغيرة وحقيبتا ظهر."],
+    ["Der Campingplatz liegt im Wald, nicht weit vom Wasser.","مكان التخييم يقع في الغابة، ليس بعيدًا عن الماء."],
+    ["Zuerst bauen sie das Zelt auf, danach sammelt Omar Holz für das Lagerfeuer.","أولًا ينصبان الخيمة، بعد ذلك يجمع عمر حطبًا لنار المخيم."],
+    ["Am Abend kochen sie Nudeln und sitzen lange am Feuer.","في المساء يطبخان المعكرونة ويجلسان طويلًا عند النار."],
+    ["Es wird schnell dunkel, und am Himmel sehen sie viele Sterne.","يُظلم الجو بسرعة، وفي السماء يريان نجومًا كثيرة."],
+    ["Sie sprechen über die Wanderung am nächsten Tag.","يتحدثان عن الرحلة سيرًا على الأقدام في اليوم التالي."],
+    ["In der Nacht hört Sara ein Geräusch am Zelt.","في الليل تسمع سارة صوتًا عند الخيمة."],
+    ["Sie nimmt die Taschenlampe und schaut nach draußen.","تأخذ المصباح اليدوي وتنظر إلى الخارج."],
+    ["Es ist nur ein kleiner Igel, und Sara lacht leise.","إنه فقط قنفذ صغير، وتضحك سارة بهدوء."]
+  ];
+
+  var QUESTIONS = [
+    ["Wohin fahren Sara und Omar am Freitag?","Sie fahren an den See.","سارة وعمر بيروحوا فين يوم الجمعة؟"],
+    ["Wo liegt der Campingplatz?","Er liegt im Wald, nicht weit vom Wasser.","مكان التخييم موجود فين؟"],
+    ["Was sammelt Omar?","Er sammelt Holz für das Lagerfeuer.","عمر بيجمع إيه؟"],
+    ["Was machen sie am Abend?","Sie kochen Nudeln und sitzen am Feuer.","بيعملوا إيه بالليل؟"],
+    ["Was hört Sara in der Nacht?","Sie hört ein Geräusch am Zelt. Es ist ein kleiner Igel.","سارة سمعت إيه في نص الليل؟"]
+  ];
+
+  var ASSET_FILES = {
+    icons: ["assets/icons.b64"],
+    story: ["assets/story.b64"],
+    a1: ["assets/a1a.b64", "assets/a1b.b64"],
+    a2: ["assets/b2a.b64", "assets/b2b.b64", "assets/b2c.b64"]
+  };
+  var LABELS = ["Seite 1 · Wortschatz", "Seite 2 · Lesetext"];
+
+  var book = document.getElementById("book");
+  var cast = document.getElementById("cast");
+  var stage = document.querySelector(".stage");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var au = document.getElementById("au");
+  var ppBtn = document.getElementById("pp");
+  var fill = document.getElementById("fill");
+  var knob = document.getElementById("knob");
+  var timeEl = document.getElementById("time");
+  var lblEl = document.getElementById("lbl");
+  var trackEl = document.getElementById("track");
+  var loadingEl = document.getElementById("loading");
+
+  var TRACKS = ["", ""];
+  var DUR = 720, EASE = "cubic-bezier(.33,.02,.26,1)", FLIP = 178;
+  var cur = 0, busy = false, leaves = [], audioIndex = 0;
+
+  /* ---------- content ---------- */
+  function buildVocab(root){
+    var host = root.querySelector("#voc");
+    if (!host) return;
+    host.innerHTML = WORDS.map(function(w){
+      return '<div class="w">' +
+        '<div class="ico" style="--c:' + w[4] + ';--r:' + w[5] + '"></div>' +
+        '<div class="main"><div class="head"><span class="art ' + w[0] + '">' + w[0] + '</span>' +
+        '<span class="noun">' + w[1] + '</span></div>' +
+        '<div class="ex">' + w[3] + '</div></div>' +
+        '<div class="mean">' + w[2] + '</div></div>';
+    }).join("");
+  }
+  function buildStory(root){
+    var host = root.querySelector("#story");
+    if (!host) return;
+    host.innerHTML = STORY.map(function(s, i){
+      return '<div class="row"><div class="de"><span class="n">' + (i+1) + '</span><span>' + s[0] + '</span></div>' +
+             '<div class="lit">' + s[1] + '</div></div>';
+    }).join("");
+  }
+  function buildQuestions(root){
+    var host = root.querySelector("#questions");
+    if (!host) return;
+    host.innerHTML = QUESTIONS.map(function(q, i){
+      return '<div class="q"><div class="qd"><span class="n">' + (i+1) + '</span><span>' + q[0] + '</span></div>' +
+             '<div class="ans"><span class="lbl">ANTWORT</span>' + q[1] + '</div>' +
+             '<div class="ansar">' + q[2] + '</div></div>';
+    }).join("");
+  }
+
+  /* ---------- assets ---------- */
+  function readB64(paths){
+    return Promise.all(paths.map(function(p){
+      return fetch(p).then(function(r){ if (!r.ok) throw new Error(p); return r.text(); });
+    })).then(function(parts){ return parts.join("").replace(/\s+/g, ""); });
+  }
+  function toBlobURL(b64, type){
+    var bin = atob(b64), n = bin.length, arr = new Uint8Array(n);
+    for (var i = 0; i < n; i++) arr[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([arr], { type: type }));
+  }
+
+  /* ---------- pages ---------- */
+  function makeLeaf(index){
+    var d = document.createElement("div");
+    d.className = "leaf";
+    var sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.appendChild(document.getElementById("tpl-" + (index+1)).content.cloneNode(true));
+    d.appendChild(sheet);
+    d.style.zIndex = index === 0 ? 3 : 1;
+    d.style.visibility = index === 0 ? "visible" : "hidden";
+    book.appendChild(d);
+    leaves.push(d);
+    return d;
+  }
+  function scrollEl(i){ return leaves[i].querySelector(".scroll"); }
+
+  function hud(){
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === leaves.length - 1;
+  }
+
+  /* ---------- audio ---------- */
+  function fmt(t){
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function paint(){
+    var d = au.duration || 0, c = au.currentTime || 0, pct = d ? (c/d)*100 : 0;
+    fill.style.width = pct + "%";
+    knob.style.left = pct + "%";
+    timeEl.textContent = fmt(c) + " / " + fmt(d);
+  }
+  function setPlaying(on){
+    ppBtn.classList.toggle("playing", !!on);
+    if (on) ppBtn.classList.remove("blocked");
+  }
+  function attemptPlay(){
+    var p = au.play();
+    if (p && p.catch) p.catch(function(){ ppBtn.classList.add("blocked"); setPlaying(false); });
+  }
+  function loadTrack(i, autoplay){
+    audioIndex = i;
+    au.pause();
+    au.src = TRACKS[i];
+    lblEl.textContent = LABELS[i];
+    fill.style.width = "0%"; knob.style.left = "0%"; timeEl.textContent = "0:00";
+    setPlaying(false);
+    if (autoplay) attemptPlay();
+  }
+  ppBtn.addEventListener("click", function(){
+    ppBtn.classList.remove("blocked");
+    if (au.paused) attemptPlay(); else au.pause();
+  });
+  au.addEventListener("play", function(){ setPlaying(true); });
+  au.addEventListener("pause", function(){ setPlaying(false); });
+  au.addEventListener("timeupdate", paint);
+  au.addEventListener("loadedmetadata", paint);
+  au.addEventListener("ended", function(){ setPlaying(false); paint(); });
+
+  var seeking = false;
+  function seekTo(clientX){
+    var r = trackEl.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    if (au.duration){ au.currentTime = ratio * au.duration; paint(); }
+  }
+  trackEl.addEventListener("pointerdown", function(e){ seeking = true; trackEl.setPointerCapture(e.pointerId); seekTo(e.clientX); });
+  trackEl.addEventListener("pointermove", function(e){ if (seeking) seekTo(e.clientX); });
+  trackEl.addEventListener("pointerup", function(){ seeking = false; });
+  trackEl.addEventListener("pointercancel", function(){ seeking = false; });
+
+  /* ---------- page turn ---------- */
+  function clean(el){ el.style.transition = ""; el.classList.remove("turning"); }
+
+  function goTo(target, autoplay){
+    if (busy || target === cur || target < 0 || target >= leaves.length) return;
+    busy = true;
+    var forward = target > cur;
+    var out = leaves[cur], inc = leaves[target];
+    if (autoplay !== false) loadTrack(target, true);
+
+    inc.style.transition = "none";
+    inc.style.transform = forward ? "rotateY(0deg)" : "rotateY(-" + FLIP + "deg)";
+    inc.style.visibility = "visible";
+    inc.style.zIndex = 3;
+    out.style.zIndex = forward ? 2 : 1;
+    inc.classList.add("turning");
+    cast.classList.add("on");
+    void inc.offsetWidth;
+    inc.style.transition = "transform " + DUR + "ms " + EASE;
+    inc.style.transform = "rotateY(0deg)";
+
+    window.setTimeout(function(){
+      clean(inc);
+      inc.style.transform = "rotateY(0deg)";
+      out.style.visibility = "hidden";
+      cast.classList.remove("on");
+      cur = target;
+      busy = false;
+      hud();
+    }, DUR + 40);
+  }
+
+  nextBtn.addEventListener("click", function(){ goTo(cur + 1); });
+  prevBtn.addEventListener("click", function(){ goTo(cur - 1); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); goTo(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); goTo(cur - 1); }
+  });
+
+  /* swipe */
+  var drag = null;
+  stage.addEventListener("pointerdown", function(e){
+    if (busy) return;
+    if (e.target.closest && e.target.closest("button")) return;
+    drag = { x:e.clientX, y:e.clientY, axis:null };
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (!drag || busy) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.axis){
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (drag.axis === "y"){ drag = null; return; }
+    }
+    drag.dx = dx;
+  });
+  function endDrag(){
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.axis || typeof d.dx !== "number") return;
+    if (d.dx < -60) goTo(cur + 1);
+    else if (d.dx > 60) goTo(cur - 1);
+  }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  /* in-page buttons */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-go]");
+    if (b) goTo(parseInt(b.getAttribute("data-go"), 10));
+  });
+
+  /* ---------- boot ---------- */
+  function start(){
+    makeLeaf(0);
+    makeLeaf(1);
+    buildVocab(leaves[0]);
+    buildStory(leaves[1]);
+    buildQuestions(leaves[1]);
+    leaves[1].querySelector("#storyimg").src = window.__storyURL;
+    document.documentElement.style.setProperty("--sprite", "url(" + window.__iconsURL + ")");
+    hud();
+    if (location.hash === "#p2"){
+      leaves[0].style.visibility = "hidden";
+      leaves[1].style.visibility = "visible";
+      leaves[1].style.zIndex = 3;
+      cur = 1;
+      hud();
+      loadTrack(1, false);
+    } else {
+      loadTrack(0, true);
+    }
+    if (loadingEl) loadingEl.classList.add("hide");
+  }
+
+  Promise.all([
+    readB64(ASSET_FILES.icons),
+    readB64(ASSET_FILES.story),
+    readB64(ASSET_FILES.a1),
+    readB64(ASSET_FILES.a2)
+  ]).then(function(res){
+    window.__iconsURL = toBlobURL(res[0], "image/webp");
+    window.__storyURL = toBlobURL(res[1], "image/webp");
+    TRACKS[0] = toBlobURL(res[2], "audio/mp4");
+    TRACKS[1] = toBlobURL(res[3], "audio/mp4");
+    start();
+  }).catch(function(err){
+    if (loadingEl) loadingEl.textContent = "مش قادر يحمّل الملفات. جرّب تحديث الصفحة.";
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
